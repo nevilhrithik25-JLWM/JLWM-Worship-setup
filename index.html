@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JLWM Worship Songbook</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f8;color:#202b36;font-family:Arial,sans-serif}
+header{background:#173c52;color:white;padding:30px 18px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{color:#d6e5ec}
+main{max-width:850px;margin:auto;padding:18px}
+input{width:100%;padding:14px;border:1px solid #ccc;border-radius:9px;font-size:16px;margin:12px 0}
+.count{color:#526575;font-size:14px;margin:10px 0}
+.song{background:white;border:1px solid #e1e5e9;border-radius:10px;margin:9px 0;overflow:hidden}
+summary{padding:16px;cursor:pointer;font-weight:bold;display:flex;justify-content:space-between;gap:8px}
+summary span:last-child{color:#28627c;font-size:13px}
+.details{padding:15px;border-top:1px solid #eee;line-height:1.7}
+.lyrics{white-space:pre-wrap;background:#f7f8fa;padding:14px;border-radius:8px;font-size:15px}
+.muted{color:#75808a;font-size:13px}
+h3{color:#245b78}
+footer{text-align:center;padding:25px;color:#75808a;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎹 JLWM Worship Songbook</h1>
+<p>Jesus The Living Word Ministries</p>
+<p>Yamaha PSR-SX720+ Song Library</p>
+</header>
+<main>
+<h2>Song Library – A to Z</h2>
+<input id="search" placeholder="Search song, key or rhythm..." oninput="filterSongs()">
+<div class="count">25 Songs | Search and tap any song to open</div>
+<div id="songs"></div>
+</main>
+<footer>JLWM Worship Songbook · Personal worship music library</footer>
+
+<script>
+const data = [
+["Appa Na Ninna Kanuve","8 Beat Ballad 1",75,"D","",""],
+["Ashrayavu Neene Yesayya","4 4 Mix Athikalai",80,"Em","",""],
+["Deva Na Nimmanne Stutisuvenu","Yesu Vallabb",110,"Em","",""],
+["Devaru Nanage Ashraya Durga","70's Disco 2 (Bhaskar)",125,"Em","",""],
+["Devare Nanna Devare Ni","70s Disco 2",120,"Em","",""],
+["Ella Kaaladalu, Ella Veleyolu","4-4 Tabla Ektal",90,"D","",""],
+["Ella Ninna Krupeyu Nanane","Biji - Emmanuel",115,"Dm","4/4",""],
+["Endu Ananda Nannesu Niduva","4-4 Indian Dance",125,"Em","",""],
+["Ene Adaru","Nannabalin",85,"Dm","",""],
+["Hosa Karya","2-4 Modern",115,"F","",""],
+["Jeevadindeddavane","Not provided",80,"A","4/4",""],
+["Mahime Ninagayya","Tabla Walktz (USB)",67,"F","",""],
+["Manave Manave Kondadu","70s Disco 1",125,"G","",""],
+["Nan Manave Kondadu","WESTEND / Biji - Emmanuel",110,"Em","",""],
+["Nanna Devare Nanna Yesuve","Adipoli",120,"Em","",""],
+["Nanna Prabhuve Nanna Devare","019 Dance Rock",112,"D","",""],
+["Neene Yesayya Nanna Stutige Yogyanu","Savi Ad",82,"Dm","",""],
+["Ninna Prasanatheyali Rekke Illade Haruve","Moonlight 6-8",43,"D","","D\n\nD                         A\nನಿನ್ನ ಪ್ರಸನ್ನತೆಯಲ್ಲಿ ರೆಕ್ಕೆ ಇಲ್ಲದೆ ಹಾರುವೆ\n\nEm7                       D\nನಿನ್ನ ಸಮ್ಮುಖದಲ್ಲಿ ಕೊರತೆ ಇಲ್ಲದೆ ಬಾಳುವೆ (2)\n\nD                         F#m\nನನ್ ಆಶ್ರಯ ನೀನೆ | ನನ್ ಕೋಟೆಯೂ ನೀನೆ\n\nEm7                       Gm\nನನ್ ದುರ್ಗವು ನೀನೆ | ನನ್ನ ಸ್ನೇಹಿತ ನೀನೆ (2)\n\nD                         F#m / Am\nಯಾವುದಕ್ಕೂ ಬಾರದ ನನ್ನ ಸೃಷ್ಟಿಸಿದೆ ನೀ\n\nEm7                       Gm\nಕೊರತೆಗಳಿದ್ದರು ಪೂರೈಸಿರಿವೆ ನೀ (2)\n\nD                         F#m / Am\nಸುಳ್ಳಾದ ನನ್ನನು ಸತ್ಯವಾಗಿ ಮಾಡಿದಿ\n\nEm7                       Gm\nಮಣ್ಣಾದ ನನ್ನನು ನಿನ್ನ ಕಣ್ಗಳು ಕಂಡಿತು."],
+["Niveshtu Ollevrappa","1-4-4",null,"Em","",""],
+["Pavithratmare Pavithragolisi","Modernballad",70,"Cm","",""],
+["Shudda Hrudayava Needy Deva","4/4 Tabla Slow",75,"D","4/4",""],
+["Sotra Deva Yesu Deva","Stotra++",95,"Em","MPC: 6-8 Beatsynth3",""],
+["Sparshisu Sparshisu","90s Guitar Pop",70,"Am","","ಸ್ಪರ್ಶಿಸು ಸ್ಪರ್ಶಿಸು\nನಿನ್ನ ಕರೆದಿ ಸ್ಪರ್ಶಿಸು\n\nಯೇಸುವೆ ನನ್ನ ಸ್ಪರ್ಶಿಸು ಈಗಲೇ\nನನ್ನ ಬದುಕು ಬದಲಾಗುವುದು\nನನ್ನ ಸ್ಥಿತಿಯು ಸರಿಹೋಗುವುದು\n\n1. ಇರುಳಾದ ಈ ಬಾಳನು\nಬೆಳಕಾಗಿ ಮಾಡಯ್ಯ\nಸತ್ತಂತ ಈ ಆತ್ಮಕ್ಕೆ\nಹೊಸ ಜೀವ ನೀಡಯ್ಯ\n\nಪ್ರಾರ್ಥನೆ ಕೇಳುವವರು ನೀವೇ\nಅಂತರಂಗ ಅರಿತವರು ನೀವೇ\nಕೃಪೆಯನ್ನು ನೀಡುವವರು ನೀವೇ\nಅದ್ಭುತ ಮಾಡುವವರು ನೀವೇ\n\n2. ಮಾರ್ಗವ ತೋರುವೇ ನನ್ನಯ ಬಾಳಿಗೆ\nನಿನ್ನನ್ನೇ ನಂಬುವೆ ರಕ್ಷಣೆಯ ಹೊಂದುವೆ\n\nನನ್ನಯ ರಕ್ಷಕನು ನೀನೆ\nನನ್ನಯ ಉದ್ಧಾರಕನು ನೀನೆ\nನಿನ್ನಲ್ಲಿಯೇ ನನ್ನ ನಿರೀಕ್ಷೆ\nಎಂದೆಂದೂ ನಿನ್ನನ್ನೇ ನಾ ಸ್ತುತಿಪೆ\n\n3. ನನ್ನನ್ನೇ ನಾ ಕೊಡುವೆ\nನಿನಗಾಗಿ ನಾ ಬಾಳುವೆ\nನೀ ಮರಳಿ ಬರುವವರೆಗೂ\nನಿನ್ನ ಮಹಿಮೆ ಸಾರುವೆ\n\nಜ್ಞಾನದಿಂದ ತುಂಬಿಸುವವರು ನೀವೇ\nಶಕ್ತಿಯಿಂದ ನಡೆಸುವವರು ನೀವೇ\nನೀತಿವಂತನಾಗಿರುವವರು ನೀವೇ\nನಿತ್ಯಕ್ಕೂ ಜೀವಿಸುವವರು ನೀವೇ"],
+["Stirapadisuvathane","41 Latheenju New",78,"C","",""],
+["Yesu Preethi Parishudda Preethi","3/4 Tabla",120,"F","3/4",""]
+];
+
+const lyrics = {
+"Mahime Ninagayya": `ಮಹಿಮೆ ನಿಮಗಯ್ಯಾ ಮಹತ್ವ ನಿನಗಯ್ಯಾ
+ಘನವು ಸ್ತುತಿಯು ಸ್ತೋತ್ರವು ಎಂದೆಂದೂ ನಿಮಗಯ್ಯಾ ಆರಾಧನೆ || 4 ||
+ನನ್ ಆಪ್ತನೇಸುವೇ || ಮಹಿಮೆ ||
+
+1. ಅತಿ ಶ್ರೇಷ್ಠವಾದ ನಿನ್ನ ರಕ್ತದಿಂದ ನಮ್ಮನ್ನು ಬಿಡಿಸಿದೇ
+ಅರಸರಾಗಿ ಯಾಜಕರಾಗಿ ನಿನಗೆಂದೇ ಆರಿಸಿದೇ
+
+2. ದಾರಿಯ ದೀಪ ಜೊತೆಗಾರ ನೀನೆ ಸಂತೈಸುವ ಕರ್ತನೇ
+ಬಲ ಪ್ರೀತಿಯಿಂದ ನನ್ನನ್ನು ತುಂಬು ಅಭಿಷೇಕನಾಥನೇ
+
+3. ಎಂದೆಂದೂ ಇರುವ ಇನ್ನು ಮುಂದೆ ಬರುವ ನಮ್ಮ ರಾಜನೇ
+ನಿನ್ ನಾಮ ಸಾಕು ನಿನ್ ರಾಜ್ಯ ಬೇಕು ನಿನ್ ಚಿತ್ರ ಆಗಬೇಕು`,
+
+"Hosa Karya": `F                          C   Bb          F
+ನಿನ್ನ ನಂಬಿ ಬಂದವರ ಕೈಬಿಡಲೆ ಇಲ್ಲ
+Dm7                         Gm7
+ನಿನ್ನ ಕೃಪೆಯನ್ನು ಹಿಡಿದವರ
+C                  Bb
+ಉನ್ನತಕ್ಕೇರಿಸಿದೆ
+
+F                                    Am7
+ಅಯ್ಯಾ ಸ್ತೋತ್ರ ಸ್ತೋತ್ರ ಸ್ತೋತ್ರ
+Dm7                Gm7
+ಯೇಸುವಿಗೆ ಸ್ತೋತ್ರ
+Bb                         Gm7/Eb
+ನಿನ್ನ ಕೃಪೆಯಲ್ಲೆ ನನ್ನ ನಡೆಸಿ
+C                                  Bb
+ಹೊಸ ಕಾರ್ಯ ಮಾಡಿರುವೆ
+
+1. ದುಃಖದಲ್ಲಿ ಇದ್ದ ನನ್ನ ಆನಂದ ತೈಲ ಹಚ್ಚಿ
+ಕುಂದಿದ ಈ ಮನಸ್ಸಿಗೆ ಉತ್ಸಾಹ ಸ್ತೋತ್ರ ತಂದೆ
+
+ಕ್ರಿಸ್ತನ ಮಹಿಮೆಯನ್ನು ವಸ್ತ್ರವಾಗಿ ತೊಡಿಸಿದೆ ನನಗೆ
+
+2. ಅಪರಾಧಿಯಾದ ನನ್ನ ಮರಣದಿಂದ ತಪ್ಪಿಸಿ
+ಕಲ್ವಾರಿ ಶಿಲುಬೆ ಮೇಲೆ ಎಲ್ಲವ ತೀರಿಸಿದೆ
+
+ಕ್ರಿಸ್ತನ ರಕ್ತದಿಂದ ಮಗನಾಗಿ ಆರಿಸಿದೆ
+
+3. ಅವಮಾನಪಟ್ಟ ನನ್ನ ಸನ್ಮಾನ ಮಾಡಿರುವೆ
+ಆಳೆಂದ ಸ್ಥಳದಲ್ಲಿಯೇ ಅರಸನಾಗಿ ಮಾಡಿದೆ
+
+ಈ ಲೋಕವ ಗೆದ್ದವನೆ ನನಗಾಗಿ ಬರುವವನೆ`,
+
+"Sotra Deva Yesu Deva": "Lyrics not yet supplied.",
+"Jeevadindeddavane": "Lyrics not yet supplied."
+};
+
+function render(){
+ const root=document.getElementById('songs');
+ root.innerHTML=data.map((s,i)=>{
+ const extra=s[4]||"Not provided";
+ let lyric=s[5]||lyrics[s[0]]||"Lyrics not added yet.";
+ return `<details class="song">
+ <summary><span>${i+1}. ${s[0]}</span><span>${s[3]}</span></summary>
+ <div class="details">
+ <p><b>Key:</b> ${s[3]}</p>
+ <p><b>Tempo:</b> ${s[2]===null?"Not provided":s[2]+" BPM"}</p>
+ <p><b>Rhythm:</b> ${s[1]}</p>
+ <p><b>Time signature / MPC:</b> ${extra}</p>
+ <h3>Lyrics and Chords</h3>
+ <div class="lyrics">${lyric}</div>
+ </div></details>`;
+ }).join('');
+}
+function filterSongs(){
+ const q=document.getElementById('search').value.toLowerCase();
+ document.querySelectorAll('.song').forEach(el=>{
+ el.style.display=el.innerText.toLowerCase().includes(q)?"block":"none";
+ });
+}
+render();
+</script>
+</body>
+</html>
